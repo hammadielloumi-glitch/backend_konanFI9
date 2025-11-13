@@ -1,15 +1,11 @@
-import os
-from chromadb import Client
+# app/core/chroma_client.py
+import chromadb
 from chromadb.config import Settings
+import os
 
-# Répertoire de stockage persistant
-CHROMA_DIR = os.getenv("CHROMA_DB_DIR", "./chroma_store")
-os.makedirs(CHROMA_DIR, exist_ok=True)
+PERSIST_DIR = os.path.join("app", "vector", "chroma_data")
 
-# Création du client Chroma
-chroma_client = Client(
-    Settings(
-        persist_directory=CHROMA_DIR,
-        anonymized_telemetry=False
-    )
-)
+def get_collection(name: str = "laws"):
+    os.makedirs(PERSIST_DIR, exist_ok=True)
+    client = chromadb.PersistentClient(path=PERSIST_DIR)
+    return client.get_or_create_collection(name)

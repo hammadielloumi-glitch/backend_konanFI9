@@ -1,0 +1,15 @@
+# ==========================================
+# KONAN DATABASE (Postgres + pgvector)
+# ==========================================
+FROM postgres:16
+
+USER root
+RUN apt-get update && \
+    apt-get install -y git build-essential postgresql-server-dev-16 && \
+    cd /tmp && \
+    git clone --branch v0.8.1 https://github.com/pgvector/pgvector.git && \
+    cd pgvector && \
+    make && make install && \
+    rm -rf /var/lib/apt/lists/* /tmp/pgvector
+
+USER postgres

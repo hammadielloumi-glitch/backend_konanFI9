@@ -12,12 +12,13 @@ class Settings(BaseSettings):
     SECRET_KEY: str = os.getenv("SECRET_KEY", "default_secret")
     JWT_SECRET: str = os.getenv("JWT_SECRET", "default_jwt_secret")
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30))
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(str(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")).split()[0])
+
 
     # Base de données
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
-        "postgresql+psycopg2://postgres:pass123@localhost:5432/konan_db"
+        "postgresql+psycopg2://postgres:pass123@konan_db:5432/konan_db"
     )
 
     # Services IA

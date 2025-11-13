@@ -1,12 +1,15 @@
-# app/schemas.py
+# =====================================================
+# app/schemas.py — Phase 3 stable finale
+# =====================================================
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Optional, List
 
 class ChatRequest(BaseModel):
-    session_id: str = Field(..., min_length=1, description="Identifiant unique de session utilisateur")
-    message: str = Field(..., min_length=1, description="Message envoyé par l'utilisateur")
+    message: str = Field(..., min_length=1, description="Message utilisateur")
+    session_id: Optional[str] = Field(None, description="ID de session")
 
 class ChatResponse(BaseModel):
-    response: str  # Réponse générée par Konan
-    id: Optional[int] = None
-    history: Optional[List[str]] = None  # Contexte renvoyé (optionnel)
+    reply: str = Field(..., description="Réponse de Konan")
+    id: Optional[int] = Field(None, description="Identifiant interne")
+    history: Optional[List[str]] = Field(default_factory=list, description="Historique des messages")
+

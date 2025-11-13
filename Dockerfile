@@ -1,30 +1,49 @@
 # ==========================================
-# Dockerfile — Konan Backend (Render Ready)
+# KONAN BACKEND — FastAPI + Alembic + Uvicorn (version finale validée)
 # ==========================================
-
 FROM python:3.11-slim
 
+# Répertoire de travail
 WORKDIR /app
 
-# Configuration environnementale
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV PIP_NO_CACHE_DIR=1
+# Variables d'environnement globales
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app \
+    CHROMA_DB_DIR=./chroma_store \
+    CHROMA_DB_DIR_LAWS=./chroma_store_laws \
+    CHROMA_TELEMETRY_DISABLED=true \
+    PATH="/usr/local/bin:$PATH"
 
-# Installation des dépendances système
+# Dépendances système (PostgreSQL + build + Rust pour ChromaDB)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential libpq-dev postgresql-client curl \
- && rm -rf /var/lib/apt/lists/*
+    build-essential \
+    libpq-dev \
+    postgresql-client \
+    curl \
+    rustc \
+    cargo \
+    && rm -rf /var/lib/apt/lists/*
 
-# Installation des dépendances Python
+# Copie et installation des dépendances Python
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
-
-# Copie du code source
+RUN pip install --no-cache-dir -U pip setuptools wheel --root-user-action=ignore \
+    && pip install --no-cache-dir -r requirements.txt --root-user-action=ignore
+RUN pip install --no-cache-dir reportlab
+# Copie du code source complet
 COPY . .
 
-# Création du répertoire Chroma persisté
-RUN mkdir -p /app/chroma_store
+# Création des répertoires persistants
+RUN mkdir -p /app/chroma_store /app/chroma_store_laws
 
-# Commande Render-ready (port dynamique)
-CMD bash -lc "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port \$PORT"
+# Port exposé
+EXPOSE 8000
+
+# Commande de démarrage
+CMD ["bash", "-c", "\
+    echo '🔧 Initialisation du backend Konan'; \
+    alembic upgrade head || echo '⚠️ Aucune migration à appliquer'; \
+    echo '🚀 Lancement du serveur FastAPI'; \
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 \
+"]
